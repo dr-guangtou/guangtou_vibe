@@ -1,0 +1,52 @@
+% Template: an analysis pipeline. Main chain top to bottom; inputs on the left; the error model
+% on the right in orange; independent checks dashed in purple; a legend naming every role.
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}[node distance=5.5mm]
+  \tikzset{main/.style={process, text width=5.9cm, minimum height=11mm},
+           side/.style={text width=4.4cm, minimum height=9mm}}
+
+  % Main chain: a bold heading, then a description that starts with a capital letter
+  \node[input, text width=5.9cm, minimum height=11mm] (raw)
+    {\textbf{Raw images}\\ Science frames, flats, bias,\\ bad-pixel masks};
+  \node[main, below=of raw] (calibrate)
+    {\textbf{Calibration}\\ Bias and flat correction, astrometry};
+  \node[main, below=of calibrate] (detect)
+    {\textbf{Source detection}\\ Matched filter at $5\sigma$};
+  \node[main, below=of detect] (measure)
+    {\textbf{Photometry}\\ Fluxes in fixed apertures\\ $\Rightarrow$ covariance per source};
+  \node[output, text width=5.9cm, minimum height=11mm, below=of measure] (catalog)
+    {\textbf{Catalog}\\ Positions, fluxes and their errors};
+  \foreach \a/\b in {raw/calibrate, calibrate/detect, detect/measure, measure/catalog}
+    \draw[flow] (\a) -- (\b);
+
+  % Inputs on the left
+  \node[input, side, left=14mm of calibrate] (reference)
+    {Reference catalog\\ for the astrometry};
+  \node[input, side, left=14mm of measure] (psf)
+    {Point-spread function\\ per exposure};
+  \draw[flow] (reference) -- (calibrate);
+  \draw[flow] (psf) -- (measure);
+
+  % Error model on the right
+  \node[errorpart, side, right=14mm of measure] (noise)
+    {\textbf{Noise model}\\ Read noise and Poisson\\ noise, correlated pixels};
+  \draw[errorflow] (noise) -- (measure);
+  \draw[errorflow] (calibrate.east) -| node[note, above, pos=0.25] {Residual maps} (noise.north);
+
+  % Independent check
+  \node[check, side, right=14mm of catalog] (injection)
+    {\textbf{Check}: injected sources\\ recovered without bias};
+  \draw[checkflow] (injection) -- (catalog);
+
+  % Legend: every role used above, each label a sentence
+  \matrix[below=7mm of catalog, column sep=2.5mm, nodes={font=\footnotesize}] {
+    \node[input, swatch] {}; & \node {Input}; &
+    \node[process, swatch] {}; & \node {Processing}; &
+    \node[errorpart, swatch] {}; & \node {Error model}; &
+    \node[output, swatch] {}; & \node {Result}; &
+    \node[check, swatch] {}; & \node {Independent check}; \\
+  };
+\end{tikzpicture}
+\end{document}

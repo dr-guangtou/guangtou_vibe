@@ -1,0 +1,3 @@
+interface:
+  display_name: "tikz-flowcharts"
+  short_description: "Publication method flowcharts in TikZ with one shared style"

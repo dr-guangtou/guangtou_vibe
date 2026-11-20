@@ -1,0 +1,56 @@
+% Shared style of publication flowcharts (tikz-flowcharts skill).
+% Input it from a standalone figure:  \documentclass[border=6pt]{standalone} \input{flowchart_style}
+% Colours: Okabe-Ito, colour-blind safe; one colour per role, the same in every figure.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,shapes.misc,matrix}
+
+% Boxes are narrow: no hyphenation; break lines by hand with \\.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{okblue}{HTML}{0072B2}
+\definecolor{okorange}{HTML}{E69F00}
+\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okvermillion}{HTML}{D55E00}
+\definecolor{okpurple}{HTML}{CC79A7}
+\definecolor{oksky}{HTML}{56B4E9}
+\definecolor{okgrey}{HTML}{6E6E6E}
+
+\tikzset{
+  % Boxes, one style per role
+  box/.style={rectangle, rounded corners=2pt, line width=0.7pt, align=flush center,
+    inner sep=4pt, font=\small},
+  input/.style={box, draw=okgrey, fill=okgrey!10},
+  process/.style={box, draw=okblue, fill=okblue!9},
+  errorpart/.style={box, draw=okorange!90!black, fill=okorange!14},
+  output/.style={box, draw=okgreen, fill=okgreen!11},
+  check/.style={box, draw=okpurple, fill=okpurple!9, dashed},
+  % Arrows
+  flow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.7pt, draw=black!70},
+  errorflow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.7pt,
+    draw=okorange!90!black},
+  checkflow/.style={-{Stealth[length=2mm,width=1.5mm]}, line width=0.6pt, draw=okpurple,
+    dashed},
+  % Text outside boxes
+  note/.style={font=\footnotesize, align=flush left, text=black!75},
+  annotation/.style={font=\scriptsize, align=center, text=black!75},
+  paneltitle/.style={font=\bfseries, anchor=west},
+  % Numbered step marker, placed at a box's north west corner
+  stepnumber/.style={circle, draw=okblue, fill=white, line width=0.7pt, inner sep=1.2pt,
+    font=\footnotesize\bfseries, text=okblue},
+  % Graphical models (plate notation)
+  latent/.style={circle, draw=black!75, line width=0.7pt, fill=white, minimum size=10mm,
+    inner sep=0pt, font=\small},
+  observed/.style={latent, fill=okgrey!28},
+  deterministic/.style={diamond, aspect=1, draw=okblue, line width=0.7pt, fill=okblue!9,
+    minimum size=11mm, inner sep=0pt, font=\small},
+  known/.style={rectangle, draw=okorange!90!black, line width=0.7pt, fill=okorange!14,
+    minimum size=7mm, inner sep=1pt, font=\small},
+  edge/.style={-{Stealth[length=2mm,width=1.5mm]}, line width=0.6pt, draw=black!70},
+  plate/.style={draw=black!55, line width=0.6pt, rounded corners=3pt},
+  % Legend swatches (a matrix row: swatch & label & swatch & label ...)
+  swatch/.style={minimum width=5mm, minimum height=3mm},
+}
