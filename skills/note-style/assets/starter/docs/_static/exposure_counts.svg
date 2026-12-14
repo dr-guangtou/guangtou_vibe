@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="280" viewBox="0 0 820 280" role="img" aria-labelledby="counts_title counts_description">
+  <title id="counts_title">Expected source counts versus exposure time</title>
+  <desc id="counts_description">A straight line shows a source rate of 2 electrons per second, reaching 3600 electrons after 1800 seconds.</desc>
+  <rect width="820" height="280" fill="#fafaf8"/>
+  <g stroke="#d4d9da" stroke-width="1">
+    <path d="M80 100H780M80 40H780"/>
+  </g>
+  <path d="M80 40V220H780" fill="none" stroke="#262d31" stroke-width="1.5"/>
+  <path d="M80 220L780 40" fill="none" stroke="#236b69" stroke-width="3"/>
+  <g fill="#262d31" font-family="sans-serif" font-size="17">
+    <text x="80" y="25">Source counts (electrons)</text>
+    <text x="66" y="226" text-anchor="end">0</text>
+    <text x="66" y="106" text-anchor="end">2400</text>
+    <text x="66" y="46" text-anchor="end">3600</text>
+    <text x="80" y="246" text-anchor="start">0</text>
+    <text x="430" y="246" text-anchor="middle">900</text>
+    <text x="780" y="246" text-anchor="end">1800</text>
+    <text x="430" y="273" text-anchor="middle">Exposure time (s)</text>
+  </g>
+</svg>
