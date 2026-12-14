@@ -3,7 +3,7 @@ name = "note_style_starter"
 version = "0.1.0"
 description = "Reusable Sphinx and Furo starter for scientific notes"
 requires-python = ">=3.11"
-dependencies = ["furo", "myst-parser", "sphinx"]
+dependencies = ["furo", "myst-parser", "sphinx", "sphinx-design"]
 
 [dependency-groups]
 dev = ["pre-commit", "ruff"]

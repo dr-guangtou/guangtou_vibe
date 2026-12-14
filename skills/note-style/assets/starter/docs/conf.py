@@ -1,6 +1,6 @@
 project = "note-style"
 copyright = "2026, note-style contributors"
-extensions = ["myst_parser", "sphinx.ext.mathjax"]
+extensions = ["myst_parser", "sphinx.ext.mathjax", "sphinx_design"]
 source_suffix = {".md": "markdown"}
 root_doc = "index"
 language = "en"
@@ -17,7 +17,7 @@ html_title = "note-style"
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 html_css_files = ["note_style.css"]
-html_js_files = ["note_style_theme.js"]
+html_js_files = ["note_style_theme.js", "note_style_interactive.js"]
 html_theme_options = {
     "top_of_page_buttons": [],
     "light_css_variables": {
@@ -26,7 +26,7 @@ html_theme_options = {
             '"PingFang SC", "Microsoft YaHei", sans-serif'
         ),
         "font-stack--monospace": (
-            '"IBM Plex Mono", "SFMono-Regular", Consolas, "PingFang SC", monospace'
+            '"Source Code Pro", "SFMono-Regular", Consolas, "PingFang SC", monospace'
         ),
         "color-brand-primary": "#236b69",
         "color-brand-content": "#236b69",

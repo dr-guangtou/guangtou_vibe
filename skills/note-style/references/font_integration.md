@@ -44,8 +44,9 @@ Publishing a webfont delivers the font data to visitors' browsers. The license
 must cover that delivery. A font's embedded family names and technical embedding
 flags help with implementation, while the actual authorization terms govern use.
 
-The current skill includes the configuration example and fallback fonts. The
-preferred font file is supplied separately under the applicable license.
+The current skill bundles the open-license Latin fonts Source Sans 3 and Source
+Code Pro and retains Chinese system fallbacks. The preferred Chinese font is
+supplied separately when its license permits the intended delivery.
 
 A focused licensing question for the foundry is whether the personal license
 covers serving this font through `@font-face` on the owner's website, including

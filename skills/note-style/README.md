@@ -10,7 +10,12 @@ MyST, and customized Furo.
 - [Rule book](references/note_style_guide.md) defines the requirements, examples,
   conversion process, and acceptance checks.
 - [Furo starter](assets/starter/README.md) contains source examples, configuration,
-  a uv lockfile, and locally hosted MathJax and math fonts with license notices.
+  a uv lockfile, optional chapter card grids, bundled Source Sans 3 and Source Code
+  Pro fonts, and locally hosted MathJax and math fonts with license notices.
+- [Bilingual sample](assets/starter/docs/bilingual_sample.md) demonstrates Chinese
+  and English reading with an interactive exposure-time model and reference table.
+- [Layout examples](assets/starter/docs/layout_examples.md) demonstrate table
+  wrapping, responsive figure sizing, and SQL/ADQL brace placeholders.
 - [Font integration](references/font_integration.md) explains the preferred Chinese
   font and how its separate license affects embedding.
 
