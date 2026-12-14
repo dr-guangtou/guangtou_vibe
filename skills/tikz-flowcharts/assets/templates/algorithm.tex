@@ -1,0 +1,39 @@
+% Template: an algorithm, step by step. Numbered steps with the equations of each step; inputs
+% on the left where they enter; dashed notes on the right state what a step guarantees and how
+% that was checked.
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+  \tikzset{algostep/.style={process, text width=9cm, minimum height=10mm},
+           side/.style={text width=4.2cm}}
+
+  \node[input, text width=9cm] (inputs)
+    {\textbf{Inputs of object $i$} (pixel $k$)\\
+     Flux $x_k$, error $\sigma_k$, mask $m_k$, on a grid of step $\Delta$};
+  \node[algostep, below=of inputs] (select)
+    {\textbf{Select.} Keep pixels with $m_k=0$ and $x_k/\sigma_k>2$};
+  \node[algostep, below=of select] (shift)
+    {\textbf{Shift by whole pixels.}\ \ $n=\operatorname{rint}(u)$,\ \ $x'_k=x_{k+n}$.\\
+     Nothing is interpolated};
+  \node[algostep, below=of shift] (combine)
+    {\textbf{Combine.}\ \ $F_k=\frac{1}{N_k}\sum x'_k$,\quad
+     $\sigma^2_{F,k}=\frac{1}{N_k^2}\sum\sigma'^2_k$};
+  \node[output, text width=9cm, below=of combine] (result)
+    {\textbf{Result}: $F_k$ and $\sigma_{F,k}$ on the original grid};
+  \foreach \a/\b in {inputs/select, select/shift, shift/combine, combine/result}
+    \draw[flow] (\a) -- (\b);
+  \foreach \n/\s in {1/select, 2/shift, 3/combine}
+    \node[stepnumber] at (\s.north west) {\n};
+
+  % An input entering at its step
+  \node[input, side, left=12mm of shift] (velocity)
+    {Velocity of each pixel\\ row, $u$ in pixels};
+  \draw[flow] (velocity) -- (shift);
+
+  % What a step guarantees
+  \node[check, side, right=12mm of shift] (exact)
+    {Equal to the reference\\ implementation to machine\\ precision (unit test)};
+  \draw[checkflow] (exact) -- (shift);
+\end{tikzpicture}
+\end{document}

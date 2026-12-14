@@ -1,0 +1,58 @@
+% Template: a graphical model in plate notation (a linear relation with intrinsic scatter and
+% errors in both variables). Global parameters on top with their names; the plate holds the
+% repeated objects; priors and the evaluated likelihood in boxes below; a legend of node types.
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}
+  % Global parameters, named above
+  \node[latent] (alpha) at (0.0, 4.6) {$\alpha$};
+  \node[latent] (beta) at (2.2, 4.6) {$\beta$};
+  \node[latent] (scatter) at (4.4, 4.6) {$s$};
+  \foreach \n/\t in {alpha/Intercept, beta/Slope, scatter/Intrinsic scatter}
+    \node[annotation, above=1mm of \n] {\t};
+
+  % One object
+  \node[latent] (xtrue) at (-2.0, 1.4) {$x_i^{\rm t}$};
+  \node[deterministic] (mu) at (1.1, 1.4) {$\mu_i$};
+  \node[latent] (ytrue) at (3.3, 1.4) {$y_i^{\rm t}$};
+  \node[observed] (xobs) at (-2.0, -1.0) {$x_i$};
+  \node[observed] (yobs) at (3.3, -1.0) {$y_i$};
+  \node[known] (xerr) at (-3.6, -1.0) {$e_{x,i}$};
+  \node[known] (yerr) at (4.9, -1.0) {$e_{y,i}$};
+  \node[annotation, below=1mm of mu] {$\alpha+\beta\,x_i^{\rm t}$};
+  \node[annotation, below=1mm of xobs] {Measured predictor};
+  \node[annotation, below=1mm of yobs] {Measured response};
+
+  \foreach \a/\b in {alpha/mu, beta/mu, xtrue/mu, mu/ytrue, scatter/ytrue, xtrue/xobs,
+      xerr/xobs, ytrue/yobs, yerr/yobs}
+    \draw[edge] (\a) -- (\b);
+
+  \begin{scope}[on background layer]
+    \node[plate, fit=(xtrue)(xerr)(yerr)(xobs)(ytrue), inner xsep=7mm, inner ysep=9mm,
+      yshift=-2mm] (plate) {};
+  \end{scope}
+  \node[font=\small, anchor=south west] at ($(plate.south west)+(1.5mm,1.2mm)$)
+    {Objects $i=1,\ldots,N$};
+
+  % Priors and the likelihood that is evaluated
+  \node[box, draw=okgrey, fill=okgrey!6, anchor=north, text width=10.4cm, align=flush left]
+      at ($(plate.south)+(0,-5mm)$) (priors)
+    {\textbf{Priors}: $\alpha\sim\mathcal{N}(0,10^2)$,\quad $\beta\sim\mathcal{N}(0,10^2)$,\quad
+     $\log s\sim\mathcal{U}(-5,1)$};
+  \node[box, draw=okgreen, fill=okgreen!9, anchor=north, text width=10.4cm]
+      at ($(priors.south)+(0,-4mm)$) (likelihood)
+    {\textbf{Likelihood evaluated}: $x_i^{\rm t}$ and $y_i^{\rm t}$ integrated out\\[3pt]
+     $p(y_i\mid x_i,\theta)=\mathcal{N}\!\left(y_i;\ \alpha+\beta x_i,\
+     s^2+e_{y,i}^2+\beta^2e_{x,i}^2\right)$};
+
+  % Legend of node types
+  \matrix[anchor=north, column sep=2mm, nodes={font=\footnotesize}]
+      at ($(likelihood.south)+(0,-4mm)$) {
+    \node[observed, minimum size=5mm] {}; & \node {Observed}; &
+    \node[latent, minimum size=5mm] {}; & \node {Latent}; &
+    \node[deterministic, minimum size=6mm] {}; & \node {Deterministic}; &
+    \node[known, minimum size=4mm] {}; & \node {Known input}; \\
+  };
+\end{tikzpicture}
+\end{document}
