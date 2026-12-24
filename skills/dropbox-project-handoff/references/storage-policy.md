@@ -15,9 +15,13 @@ Preserve `~/code`. Keep large research data at its approved volume paths. Check 
 
 Use the root key for a uv workspace. For an independent nested project choose a distinct sibling environment and build path outside the parent environment. Never create a virtual environment under another one. See the ALF example. Keep any local manifest copies and editable source links required for the environment.
 
+## The uv wrapper
+
+On a Mac with the [uv wrapper](uv-wrapper.md), ordinary `uv` commands follow this table without further settings. A project that still has its own `.venv` or a `.uv-venv` file is left as it is.
+
 ## Dropbox rules
 
-Review the single active personal `~/Dropbox/rules.dropboxignore` on every Mac against [the baseline](rules.dropboxignore.txt). The template is inert. Do not create per-project ignore files. Preserve order, comments, unrelated customizations and negations. The helper checks literal presence only. Review effective precedence, case collisions and vendor fixtures. If authorized, back up the original, then merge only necessary entries through Dropbox's ignore-rules workflow. A narrow project-specific line belongs in that same file.
+Review the single active personal `~/Dropbox/rules.dropboxignore` on every Mac against [the baseline](rules.dropboxignore.txt). The template is inert. Do not create per-project ignore files. Preserve order, comments, unrelated customizations and negations. The helper checks literal presence only. Review effective precedence, case collisions and vendor fixtures. If authorized, back up the original, then merge only necessary entries through Dropbox's ignore-rules workflow. A narrow project-specific line belongs in that same file. Use one when a tool must write a machine-specific file inside the checkout, such as a compiled library loaded from beside its source.
 
 Treat new paths, existing synced folders and selective sync separately. Existing items may still be online. Check the website before claiming deletion. To test a rule with authorization, use a fresh harmless child inside a selected parent, a harmless control beside it and no pre-existing path. Confirm the control reaches the web and peer while the marker stays local. Remove only your markers. Never change unrelated picker selections.
 
