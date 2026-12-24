@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll talk</title>
+<style>
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,@@FONT@@) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+/* One night ground and one type family for the whole talk. A chapter sets only its own --hue / --glow pair. */
+:root{color-scheme:dark;--night:#050f12;--bone:#f4efe4;--mist:#a7b9ba;--line:#5d7376;--hue:#d9b36c;--glow:#f6dfae}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night);scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;color:var(--bone);font:400 clamp(16px,1.32vw,26px)/1.45 Archivo,"PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+#gl,.scene,.layer{position:fixed;inset:0}
+#gl{width:100%;height:100%;display:block}
+.layer{width:100%;height:100%;pointer-events:none;visibility:hidden;overflow:visible}
+.layer text{font-family:inherit;fill:var(--mist)}.layer .strong{fill:var(--bone)}
+.scene{padding:0 max(6vw,20px);display:flex;flex-direction:column;justify-content:center;visibility:hidden;pointer-events:none}
+.scene>*{max-width:min(33vw,740px)}
+h1,h2{margin:0;font-weight:440;font-stretch:118%;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(36px,4.7vw,92px);line-height:1.04}h2{font-size:clamp(28px,3.1vw,60px)}
+p{margin:1em 0 0;text-wrap:pretty;color:var(--mist)}p.lead{color:var(--bone);font-size:1.25em;line-height:1.35}
+.read{font-size:clamp(20px,1.7vw,34px);line-height:1.2;color:var(--bone);font-variant-numeric:tabular-nums}.read small{display:block;font-size:.72em;color:var(--mist);margin-top:.25em}
+.live{pointer-events:auto}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:.4em 0 0;background:none;cursor:grab;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--mist)}
+input[type=range]::-moz-range-track{height:2px;background:var(--mist)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--hue);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--hue);border:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;margin-top:1.2em;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{min-height:42px;padding:0 1.05em;border-radius:99px;color:var(--mist);transition:background .3s,color .3s}
+.seg button:hover{color:var(--bone)}.seg [aria-pressed=true]{background:var(--hue);color:#170a03;font-weight:560}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+#mark{position:fixed;left:max(6vw,20px);top:max(3vh,14px);display:flex;align-items:center;gap:.6em;font-size:clamp(14px,1.05vw,20px);font-weight:520;font-stretch:112%;opacity:0;pointer-events:none}
+#mark svg{width:2.5em;height:2.1em;overflow:visible;display:block}
+#rail{position:fixed;right:max(1.6vw,8px);top:50%;transform:translateY(-50%);display:grid;z-index:3}
+#rail button{width:34px;height:min(28px,calc(86vh / var(--n)));padding:0;display:grid;place-items:center end}
+#rail .gap{margin-top:min(14px,1vh)}
+#rail button::before{content:"";width:12px;height:2px;background:var(--bone);opacity:.45;transition:width .3s,opacity .3s,background .3s}
+#rail button:hover::before{width:22px;opacity:1}#rail [aria-current]::before{width:28px;height:4px;opacity:1;background:var(--hue)}
+#src{position:fixed;left:max(6vw,20px);right:64px;bottom:max(2.6vh,12px);font-size:clamp(13px,.92vw,17px);line-height:1.4;color:var(--mist);pointer-events:none}
+#black{position:fixed;inset:0;background:#000;display:none;z-index:9}
+/* scenes */
+.top{justify-content:flex-start;padding-top:12vh}
+#open>*{max-width:min(46vw,1000px);opacity:var(--io,1)}#open>h1{max-width:80vw;font-size:clamp(40px,5.8vw,116px)}
+#open>#clock{position:absolute;left:max(6vw,20px);bottom:7vh;opacity:0;margin:0}
+.map{justify-content:flex-start;padding-top:9vh}.map>h2,.map>p{max-width:70vw}.map>p{margin:0 0 .4em}
+.pick{position:absolute;max-width:none!important;text-align:center;padding:0 0 .6em;border-radius:14px;color:var(--bone);display:flex;flex-direction:column;justify-content:flex-end}
+.pick b{font-weight:480;font-stretch:116%;font-size:clamp(19px,1.75vw,34px);line-height:1.15}.pick span{color:var(--mist);font-size:clamp(14px,1.05vw,20px);line-height:1.4;margin-top:.45em}.pick:hover b{color:var(--glow)}
+@media(max-aspect-ratio:11/10){.scene{justify-content:flex-start;padding-top:9vh}.scene>*,#open>*,.map>h2,.map>p{max-width:84vw}p{margin-top:.6em}.seg{margin-top:.9em}#mark{top:2vh}.pick{text-align:left;justify-content:center;padding:0}}
+@media(max-width:480px),(max-height:560px){#src{display:none}body{font-size:14px}h2{font-size:23px}.seg button{padding:0 .7em}p{line-height:1.35}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- SCENES. Order in this file is the order of the talk. Never write scene numbers anywhere: code finds scenes by id.
+     data-chapter starts a chapter (name|hue|glow; an empty name hides the chapter mark). data-src is the source line.
+     data-weight stretches the step that leaves a scene (2 = twice as slow). -->
+<section class="scene" id="open" data-chapter="|#d9b36c|#f6dfae">
+<h1>Your Name’s<br>Annual Review</h1>
+<p class="lead">One line that says what ties the work together</p>
+<p>Department, University<br>Year</p>
+<p class="read" id="clock"></p>
+</section>
+
+<section class="scene map" id="map">
+<p>Section 1</p>
+<h2>Project highlights</h2>
+<button class="pick live" data-go="a-title"><b>First project</b><span>What it is, in under ten words</span></button>
+<button class="pick live" data-go="b-title"><b>Second project</b><span>What it is, in under ten words</span></button>
+</section>
+
+<section class="scene" id="a-title" data-chapter="First project|#35bfae|#9cf0e2">
+<h1>First project</h1>
+<p class="lead">The question it answers, as one sentence</p>
+<p>Led by Student Name</p>
+</section>
+
+<svg class="layer" id="aPlot" role="img" aria-label="Demo scatter plot: model cloud against measured points"></svg>
+<section class="scene" id="a-plot" data-src="Demo data. Say here where the numbers come from, and what is illustrative.">
+<h2>The headline states the finding</h2>
+<p>One or two short sentences. The figure carries the rest.</p>
+<div class="seg live" id="aSeg" role="group" aria-label="Model ingredient"><button>Without</button><button>With</button></div>
+</section>
+
+<section class="scene" id="b-title" data-chapter="Second project|#cf74d6|#f3c4f5">
+<h1>Second project</h1>
+<p class="lead">The question it answers, as one sentence</p>
+<p>Led by Student Name</p>
+</section>
+
+<svg class="layer" id="bPlot" role="img" aria-label="Demo curve that draws itself over time"></svg>
+<section class="scene top" id="b-time" data-src="Demo data. The curve is illustrative." data-weight="1.3">
+<h2>It plays once, then you can take over</h2>
+<p>The animation starts when the scene arrives. The slider stops it.</p>
+<div class="live"><p class="read" id="bRead"></p>
+<input id="bT" type="range" min="0" max="1" step="0.002" value="1" aria-label="Time">
+<div class="seg"><button id="bPlay" style="color:var(--bone)">Play again</button></div></div>
+</section>
+
+<section class="scene" id="end" data-chapter="|#d9b36c|#f6dfae">
+<h1>The one thing to remember</h1>
+<p class="lead">Thank you for listening</p>
+</section>
+
+<div id="mark"><span id="ico"></span><span id="chap"></span></div>
+<div id="src"></div><nav id="rail" aria-label="Scenes"></nav><div id="track"></div><div id="black"></div>
+
+<script>@@COSMIC@@</script>
+<script>const DATA=@@DATA@@;</script>
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},win=(a,b,c,d,x)=>ss(a,b,x)*(1-ss(c,d,x)); // smoothstep; fade in a..b, out c..d
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.2832*r());
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const show=(id,o)=>{const s=$(id).style;s.visibility=o>.002?'visible':'hidden';s.opacity=o};
+
+/* ================= scenes, by id ================= */
+const scenes=$$('.scene'),N=scenes.length,IDS=scenes.map(s=>s.id),at=id=>{const i=IDS.indexOf(id);if(i<0)throw Error('no scene '+id);return i};
+const CH=scenes.flatMap((s,i)=>s.dataset.chapter===undefined?[]:[[i,...s.dataset.chapter.split('|')]]),KEY=CH.filter(c=>c[1]),chOf=i=>CH.reduce((a,c,k)=>i>=c[0]?k:a,0);
+const ICON={'First project':'<svg viewBox="0 0 100 84" fill="none" stroke="#9cf0e2" stroke-width="6" stroke-linecap="round"><path d="M50 42c8-10 24-2 20 14S36 76 24 58 24 14 50 10s44 18 44 34"/></svg>','Second project':'<svg viewBox="0 0 100 84" fill="none" stroke="#f3c4f5" stroke-width="6"><circle cx="50" cy="42" r="10" fill="#cf74d6"/><ellipse cx="50" cy="42" rx="42" ry="18" transform="rotate(-24 50 42)"/></svg>'};
+/* A module draws one part of the talk. Every callback gets p = P - at(id): 0 when the scene is settled, -1 one scene before. */
+const MODS=[],scene=(id,m)=>MODS.push({i:at(id),...m});
+
+/* ================= scroll engine ================= */
+const rail=$('#rail');rail.style.setProperty('--n',N);rail.innerHTML=scenes.map((s,i)=>`<button aria-label="Go to scene ${i+1}"${CH.some(c=>c[0]===i&&i)?' class="gap"':''}></button>`).join('');
+let seg=1,raw=0,tween=null,cur=-1,want=0;
+const plateau=r=>{const i=Math.floor(r),f=r-i;return i+ss(.12,.88,f)}; // hold each scene still near its stop
+const WT=scenes.map(s=>+(s.dataset.weight||1)),CU=[0];WT.forEach((w,i)=>CU.push(CU[i]+w));
+const r2y=v=>{const i=clamp(Math.floor(v),0,N-2);return seg*(CU[i]+(v-i)*WT[i])},y2r=y=>{y/=seg;let i=0;while(i<N-2&&y>=CU[i+1])i++;return i+(y-CU[i])/WT[i]};
+function size(){const k=raw;seg=innerHeight*1.35;$('#track').style.height=seg*CU[N-1]+innerHeight+'px';scrollTo(0,r2y(k));layout()}
+function go(i,jump){i=clamp(typeof i==='string'?at(i):i,0,N-1);want=i;if(jump||calm){tween=null;raw=i;scrollTo(0,r2y(i));return}
+  const d=Math.abs(i-raw);tween={a:raw,b:i,t0:performance.now(),ms:d>1.5?1100+420*d:2600*Math.max(.45,d)*WT[clamp(Math.floor((i+raw)/2),0,N-1)]}}
+const here=()=>tween?want:Math.round(raw);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(!['f','Shift','CapsLock'].includes(k)&&cutFilm()){e.preventDefault();return}
+  if(e.target.type==='range'&&/^Arrow/.test(k))return;if(k===' '&&e.target.tagName==='BUTTON')return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();go(here()+1)} // PageDown/PageUp are what clickers send
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();go(here()-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(N-1)}
+  else if(/^[1-9]$/.test(k)&&KEY[+k-1])go(KEY[+k-1][0]);else if(k==='m')go('map');
+  else if(k==='r')replay();else if(k==='b'||k==='.'){const b=$('#black').style;b.display=b.display==='block'?'none':'block'}
+  else if(k==='h')$('#src').hidden=!$('#src').hidden;
+  else if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}});
+for(const ev of['wheel','touchstart'])addEventListener(ev,()=>{tween=null},{passive:true});
+rail.addEventListener('click',e=>{const i=[...rail.children].indexOf(e.target);if(i>=0){go(i);e.target.blur()}});
+$$('.pick').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);b.blur()}));
+$$('input[type=range]').forEach(e=>e.addEventListener('pointerup',()=>e.blur())); // give the arrow keys back to the talk
+
+/* ================= geometry: every rectangle of the talk lives here ================= */
+let G={};
+const NE=$$('.pick').length; // one emblem per pick on the map
+function geom(){const W=innerWidth,H=innerHeight,tall=W/H<1.1,pitch=[0,0,.4,.3,.228,.182][NE]||.9/NE,er=Math.min(W*pitch*.37,W*.115,H*.2);return{pitch,W,H,tall,fs:clamp(W/82,H<560||W<480?11.5:13.5,26),
+  ...(tall?{em:Array.from({length:NE},(_,i)=>[W*.24,H*(.19+(i+.5)*.68/NE),Math.min(W*.17,H*.31/NE)]),big:[W*.5,H*.64,Math.min(H*.2,W*.4)],plot:[W*.15,H*.47,W*.74,H*.38]}
+          :{em:Array.from({length:NE},(_,i)=>[W*(.49+(i-(NE-1)/2)*pitch),H*.45,er]),big:[W*.69,H*.5,Math.min(H*.36,W*.22)],plot:[W*.47,H*.13,W*.44,H*.69]})}}
+function layout(){G=geom();const d=Math.min(devicePixelRatio||1,G.W>2200?1:2);cv.width=G.W*d;cv.height=G.H*d;
+  $$('.pick').forEach((b,i)=>{const e=G.em[i],s=b.style;if(G.tall){s.left=G.W*.45+'px';s.top=e[1]-e[2]+'px';s.height=2*e[2]+'px';s.paddingTop=0;s.width=G.W*.45+'px'}else{const w=G.W*Math.min(.25,G.pitch*.94);s.width=w+'px';s.left=e[0]-w/2+'px';s.top=e[1]-e[2]*1.05+'px';s.height='auto';s.paddingTop=e[2]*2.2+'px'}});
+  MODS.forEach(m=>m.layout?.())}
+
+/* ================= SVG chart helpers ================= */
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${o}>${s}</text>`,HALO='paint-order="stroke" stroke="#050f12" stroke-width="6"';
+const lin=(d,a,b)=>v=>a+(v-d[0])/(d[1]-d[0])*(b-a),lg=(d,a,b)=>v=>lin(d.map(Math.log10),a,b)(Math.log10(v));
+function axes([x,y,w,h],X,Y,xt,yt,xl,yl,o={}){const f=G.fs,l='stroke="#5d7376" stroke-width="1.2"'; // baseline, faint horizontal grid, no box; y title sits above the plot
+  return`<path d="M${x} ${y+h}H${x+w}" ${l} fill="none"/>`+xt.map(([v,s])=>`<path d="M${X(v)} ${y+h}v7" ${l}/>`+T(X(v),y+h+f*1.55,s??v,'text-anchor="middle"')).join('')
+  +yt.map(([v,s])=>`<path d="M${x} ${Y(v)}H${x+w}" stroke="#5d7376" stroke-opacity=".28"/>`+T(x-10,Y(v)+f*.35,s??v,'text-anchor="end"')).join('')
+  +T(x+w/2,y+h+f*3.05,xl,'text-anchor="middle"')+T(o.ylx??x,y-f*.9,yl,'class="strong"')}
+const line=(p,c,w=3,o='')=>`<path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${o}/>`;
+
+/* ================= WebGL: one set of particles that becomes every picture ================= */
+const cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+function program(vs,fs,attrs){const P=gl.createProgram();for(const[t,z]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\n'+z);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}
+  gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(P));const V=gl.createVertexArray();gl.bindVertexArray(V);let n=0;
+  for(const[k,[a,z]]of Object.entries(attrs)){gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);n=a.length/z;const l=gl.getAttribLocation(P,k);if(l<0)continue;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,0,0)}
+  const u={},c=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);for(let i=0;i<c;i++){const nm=gl.getActiveUniform(P,i).name;u[nm.replace('[0]','')]=gl.getUniformLocation(P,nm)}return{P,V,u,n}}
+const DOTFS=`precision mediump float;in vec4 col;out vec4 o;void main(){vec2 u=gl_PointCoord*2.-1.;float r=dot(u,u);if(r>1.)discard;float k=1.-r;o=vec4(col.rgb*col.a*k*k,0.);}`; // soft dot, additive
+/* Sample points from a small canvas drawing: any icon you can paint becomes a particle emblem. */
+function stencil(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});paint(x);const d=x.getImageData(0,0,w,h).data,L=[];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=4*(j*w+i);if(d[k+3]>90)L.push([i,j,d[k]/255,d[k+1]/255,d[k+2]/255])}return L}
+/* one drawing per pick, in the same order */
+const EMBLEM=[stencil(400,400,x=>{x.lineCap='round';for(let a=0;a<2;a++)for(let t=.2;t<7.6;t+=.01){const q=12*Math.exp(.34*t),b=t+a*Math.PI;if(q>178)break;x.fillStyle=`rgb(${Math.round(255-q*.95)},${Math.round(244-q*.12)},${Math.round(214-q*.02)})`;x.beginPath();x.arc(200+q*Math.cos(b),200+q*.72*Math.sin(b),3+9*(1-q/190),0,7);x.fill()}x.fillStyle='rgb(255,244,220)';x.beginPath();x.arc(200,200,26,0,7);x.fill()}),
+  stencil(400,400,x=>{x.fillStyle='rgb(207,116,214)';x.beginPath();x.arc(200,200,58,0,7);x.fill();x.lineWidth=9;[[-.42,'rgb(243,196,245)'],[.62,'rgb(200,140,235)']].forEach(([a,c])=>{x.strokeStyle=c;x.beginPath();x.ellipse(200,200,182,66,a,0,7);x.stroke()});x.fillStyle='rgb(255,246,232)';for(const[a,b]of[[34,274],[330,318]]){x.beginPath();x.arc(a,b,15,0,7);x.fill()}})];
+
+/* demo model cloud: the same particles with an ingredient left out (off) and put in (on) */
+const demo=(()=>{const r=rng(5);return{cloud:()=>{let x;do x=.42+.17*gauss(r);while(x<.02||x>.98);const e=gauss(r);return[x,.10+.10*x+.035*e,x,.30+.95*x*(1-.55*x)+.075*e]},obs:Array.from({length:32},()=>{const x=.22+.6*r();return[x,.30+.95*x*(1-.55*x)+.06*gauss(r)]})}})();
+let PT;
+if(gl){const n=72000,R=rng(3),C=cosmicWeb(n),em=new Float32Array(n*4),ec=new Float32Array(n*3),tag=new Float32Array(n*4),sc=new Float32Array(n*4);
+  for(let i=0;i<n;i++){const k=i%NE,q=EMBLEM[k][Math.floor(R()*EMBLEM[k].length)];em.set([(q[0]+R()-200)/200,(q[1]+R()-200)/200,k,0],4*i);ec.set(q.slice(2),3*i);tag.set([C.dens[i],R(),R(),R()],4*i);sc.set(demo.cloud(),4*i)}
+  PT=program(`in vec3 web,psi,ec;in vec4 em,tag,sc;uniform vec2 V,off,cam;uniform float D,px,on,al,only,glow;uniform vec3 m,eb,E[${NE}],B;uniform vec4 Rp;out vec4 col;
+  float st(float x,float d){x=clamp(x*1.6-d*.6,0.,1.);return x*x*(3.-2.*x);} // each particle leaves at its own moment
+  void main(){if(only>=0.&&abs(em.z-only)>.5){gl_Position=vec4(9.);gl_PointSize=1.;return;}
+   vec3 p=web+D*psi;float cy=cos(cam.x),sy=sin(cam.x),cp=cos(cam.y),sp=sin(cam.y);p=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z);p=vec3(p.x,cp*p.y-sp*p.z,sp*p.y+cp*p.z);
+   float z=1.6-p.z;vec2 A=vec2(V.x*(.5+off.x*.5),V.y*.5)+vec2(p.x,-p.y)*2.2/max(z,.02)*V.y*.5; // 0: cosmic web, in perspective
+   float a=st(m.x,tag.y),b=st(m.y,tag.z),c=st(m.z,tag.y);if(z<.08&&a<.01){gl_Position=vec4(9.);gl_PointSize=1.;return;}
+   vec3 e=E[int(em.z+.5)];vec2 M=e.xy+em.xy*e.z,K=B.xy+em.xy*B.z,s=mix(sc.xy,sc.zw,st(on,tag.z)),S=vec2(Rp.x+s.x*Rp.z,Rp.y+Rp.w*(1.-s.y)); // 1: small emblem, 2: large emblem, 3: plot
+   vec2 P=mix(mix(mix(A,M,a),K,b),S,c);P+=(tag.zw-.5)*V.y*(.5*4.*a*(1.-a)+.25*4.*b*(1.-b)+.3*4.*c*(1.-c)); // scatter in flight
+   gl_Position=vec4(P.x/V.x*2.-1.,1.-P.y/V.y*2.,0.,1.);
+   float d=mix(.40,tag.x,smoothstep(.05,.85,D));vec3 w=mix(vec3(.16,.50,.50)*.6,vec3(1.,.93,.84),smoothstep(.3,.95,d))*(.18+1.1*d*d);w=mix(w,vec3(1.,.40,.20)*.8,smoothstep(.62,.8,d)*(1.-smoothstep(.85,1.,d))*step(.55,tag.w)); // teal voids, bone knots, a little fire
+   w*=mix(mix(1.,.25,step(.01,off.x)),1.,smoothstep(-.35,.1,P.x/V.x*2.-1.))*smoothstep(.08,.45,z)*(1.+1.3*(1.-D)); // dim the side that holds text
+   col=vec4(mix(mix(mix(w,ec*.13*eb.x,a),ec*.32*eb.y,b),vec3(.45,.80,.76)*.16*eb.z,c),al);gl_PointSize=clamp(px*mix(mix((2.4+2.8*d)/max(z,.3),1.9,a),2.6,max(b,c)),1.,px*12.);
+   if(glow>0.){gl_PointSize=px*mix(70./max(z,.6),26.,a);col.rgb=mix(mix(vec3(.10,.36,.36),vec3(.75,.42,.28),smoothstep(.5,.95,d))*d*d*.25*smoothstep(.2,.7,z),ec*.012*eb.x,a)*(1.-b);}}`,DOTFS,{web:[C.web,3],psi:[C.psi,3],ec:[ec,3],em:[em,4],tag:[tag,4],sc:[sc,4]})}
+function dots(o){if(!PT||o.al<.004)return;gl.useProgram(PT.P);gl.bindVertexArray(PT.V);gl.blendFunc(gl.ONE,gl.ONE);const u=PT.u,k=(r,ref)=>clamp((r/ref*810/G.H)**2,.2,1)*NE/2; // fewer pixels or more particles per emblem: dim each one
+  gl.uniform2f(u.V,G.W,G.H);gl.uniform2f(u.off,o.off??0,0);gl.uniform2f(u.cam,(o.yaw??-.1)+(calm?0:Math.sin(o.now/11000)*.07),.05);gl.uniform1f(u.D,o.D??1);gl.uniform1f(u.px,cv.height/800);gl.uniform1f(u.on,o.on??1);gl.uniform1f(u.al,o.al);gl.uniform1f(u.only,o.only??-1);
+  gl.uniform3f(u.m,...(o.m||[0,0,0]));gl.uniform3f(u.eb,k(G.em[0][2],145),k(G.big[2],290),G.tall?.5:1);gl.uniform3fv(u.E,G.em.flat());gl.uniform3f(u.B,...G.big);gl.uniform4f(u.Rp,...G.plot);
+  gl.uniform1f(u.glow,0);gl.drawArrays(gl.POINTS,0,PT.n);if(!o.m||!o.m[2]){gl.uniform1f(u.glow,1);gl.drawArrays(gl.POINTS,0,PT.n/10|0)}}
+
+/* ================= opening film: plays once, any key, click or scroll skips ahead ================= */
+const IN={k:-.05,fast:0,last:0,D:1},FILM=22; // seconds
+const filmOn=()=>IN.k<1&&!calm&&!talk.still&&raw<.05&&!tween;
+function cutFilm(){if(!filmOn()||IN.fast)return false;IN.fast=Math.max(.5,(1.1-IN.k)/1.2);return true}
+function replay(){if(Math.round(raw)===0&&!calm){IN.k=-.05;IN.fast=0}}
+addEventListener('wheel',e=>{if(filmOn()){e.preventDefault();cutFilm()}},{passive:false});
+addEventListener('pointerdown',e=>{if(!e.target.closest('#rail'))cutFilm()});
+function film(p,now){const dt=clamp((now-(IN.last||now))/1000,0,.25);IN.last=now;
+  if(talk.still)IN.k=talk.film??1.1;else if(calm||(IN.k<0&&p>.5))IN.k=1.1;else{if(p>.05&&!IN.fast)IN.fast=1;IN.k=Math.min(1.1,IN.k+dt*(IN.fast||1/FILM))}
+  const k=clamp(IN.k),z=1/mix(1/13,1,mix(k,k*(1.5-.5*k*k),.35))-1;IN.D=growth(z);$('#open').style.setProperty('--io',ss(.88,1.02,IN.k));$('#clock').style.opacity=ss(-.04,.01,IN.k)*(1-ss(1.03,1.09,IN.k));
+  $('#clock').innerHTML=z<.04?'Today<small>13.8 billion years after the Big Bang</small>':`z = ${z.toFixed(1)}<small>${ageGyr(z).toFixed(1)} billion years after the Big Bang</small>`}
+
+/* ================= scene modules ================= */
+scene('open',{draw(p,now){film(p,now)},
+  gl(p,now){if(p>1.3)return;const L=ss(.12,.94,p);dots({now,m:[L,0,0],D:mix(IN.D,1,L),off:G.tall?0:.3*ss(.86,1.02,IN.k),al:1-ss(1.02,1.03,p)})}}); // web, then emblems; the hand-over at p=1 is invisible
+scene('a-title',{gl(p,now){if(p<-1||p>1.5)return;dots({now,only:0,m:[1,ss(-.9,-.1,p),ss(.1,.75,p)],on:A.a,al:ss(-.98,-.97,p)*(1-ss(1.05,1.4,p))});if(p<-.5)for(let k=1;k<NE;k++)dots({now,only:k,m:[1,0,0],al:ss(-.98,-.97,p)*(1-ss(-.9,-.6,p))})}});
+
+/* a toggle that sets itself once, a few seconds after arrival, unless the speaker gets there first */
+const A={a:1,to:1,at:0};
+function drawA(){const r=G.plot,f=G.fs,X=lin([0,1],r[0],r[0]+r[2]),Y=lin([0,1],r[1]+r[3],r[1]);
+  $('#aPlot').innerHTML=`<g font-size="${f}">`+axes(r,X,Y,[[.2,'0.2'],[.5,'0.5'],[.8,'0.8']],[[.2,'0.2'],[.5,'0.5'],[.8,'0.8']],'Quantity we vary [unit]','Quantity we measure [unit]',{ylx:r[0]-(G.tall?30:0)})
+  +demo.obs.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${G.tall?5:7}" fill="#f4efe4" stroke="#050f12" stroke-width="2"/>`).join('')+T(X(.98),Y(.93),'Measured',`class="strong" font-weight="600" text-anchor="end" ${HALO}`)+T(X(.98),Y(mix(.03,.36,A.a)),'Model',`font-weight="600" text-anchor="end" style="fill:#9cf0e2" ${HALO}`)+'</g>'}
+function setA(v,snap){A.to=v;if(snap||calm)A.a=v;[...$('#aSeg').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v));drawA()}
+$('#aSeg').addEventListener('click',e=>{const i=[...$('#aSeg').children].indexOf(e.target);if(i>=0){A.at=0;setA(i);e.target.blur()}});
+scene('a-plot',{layout(){setA(A.to,true)},enter(){if(calm||talk.still)return setA(1,true);setA(0,true);A.at=performance.now()+3800},leave(){A.at=0},
+  draw(p,now,dt){show('#aPlot',win(-.28,-.05,.05,.28,p));if(A.at&&now>A.at){A.at=0;setA(1)}if(A.a!==A.to){A.a=clamp(A.a+Math.sign(A.to-A.a)*dt/1.6);drawA()}}});
+
+scene('b-title',{gl(p,now){if(Math.abs(p)<.7)dots({now,only:1,m:[1,1,0],al:win(-.65,-.15,.2,.6,p)})}});
+
+/* an animation that plays itself on arrival; the slider or button takes over */
+const B={u:1,run:null,held:false,auto:false},curve=u=>.12+.8*(1-Math.exp(-3.2*u))-.42*u*u;
+function drawB(){const r=G.plot,f=G.fs,X=lin([0,1],r[0],r[0]+r[2]),Y=lin([0,1],r[1]+r[3],r[1]),pt=u=>[X(u),Y(curve(u))],n=Math.max(1,Math.ceil(B.u*120));
+  $('#bPlot').innerHTML=`<g font-size="${f}">`+axes(r,X,Y,[[0],[.5,'5'],[1,'10']],[[.2,'0.2'],[.5,'0.5'],[.8,'0.8']],'Time [billion years]','Strength of the signal',{ylx:r[0]-(G.tall?30:0)})+line(Array.from({length:121},(_,i)=>pt(i/120)),'#cf74d6',2,'stroke-opacity=".3"')+line(Array.from({length:n+1},(_,i)=>pt(B.u*i/n)),'#f3c4f5',5)+`<circle cx="${pt(B.u)[0]}" cy="${pt(B.u)[1]}" r="8" fill="#f4efe4"/></g>`;
+  $('#bRead').innerHTML=`${(B.u*10).toFixed(1)} billion years<small>after the event</small>`}
+const setB=u=>{B.u=u;$('#bT').value=u;drawB()};
+$('#bT').addEventListener('input',e=>{B.run=null;B.held=true;B.u=+e.target.value;drawB()});
+$('#bPlay').addEventListener('click',e=>{B.held=true;B.run=performance.now();e.target.blur()});
+scene('b-time',{layout:drawB,draw(p,now){show('#bPlot',win(-.28,-.05,.05,.28,p));
+  if(Math.abs(p)>.7){B.run=null;B.held=B.auto=false;return} // gone: next visit starts fresh
+  if(calm||talk.still){if(B.u!==1&&!B.held)setB(1)}
+  else if(!B.held&&!B.auto){if(B.u)setB(0);if(Math.abs(p)<.015){B.auto=true;B.run=now+500}} // wait until the scene has settled, or it plays unseen
+  if(B.run!==null){const u=clamp((now-B.run)/7000);if(Math.abs(u-B.u)>.001)setB(u);if(u>=1)B.run=null}}});
+
+scene('end',{gl(p,now){if(p>-.9)dots({now,yaw:.22,D:mix(.12,1,ss(-.88,0,p)),off:G.tall?0:.3,al:ss(-.9,-.5,p)})}}); // the web grows once more
+
+/* ================= frame ================= */
+const talk=self.talk={go,render,layout,IDS,N,still:false,get raw(){return raw}};
+let last=0,prev=0;
+function frame(now){if(tween){const k=clamp((now-tween.t0)/tween.ms);raw=mix(tween.a,tween.b,k);scrollTo(0,r2y(raw));if(k>=1){raw=tween.b;scrollTo(0,r2y(raw));tween=null}}
+  else{const to=clamp(y2r(scrollY),0,N-1);raw=calm?Math.round(to):mix(raw,to,1-Math.exp(-Math.min(60,now-last)/120));if(Math.abs(raw-to)<.0005)raw=to}
+  last=now;requestAnimationFrame(frame);render(plateau(raw),now)} // ask for the next frame first: one bad frame must not stop the talk
+function render(P,now){const dt=clamp((now-prev)/1000,0,.1);prev=now;
+  scenes.forEach((s,i)=>{const d=P-i,o=clamp(1-(Math.abs(d)-.05)/.2);s.style.visibility=o>0?'visible':'hidden';s.style.opacity=o;s.style.transform=calm?'':`translateY(${-d*10}vh)`});
+  const i=Math.round(P);if(i!==cur){MODS.forEach(m=>{if(m.i===cur)m.leave?.()});cur=i;const c=CH[chOf(i)],st=document.documentElement.style;st.setProperty('--hue',c[2]);st.setProperty('--glow',c[3]);if(c[1]){$('#ico').innerHTML=ICON[c[1]]||'';$('#chap').innerHTML=c[1]}
+    [...rail.children].forEach((b,k)=>k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));$('#src').textContent=scenes[i].dataset.src||'';try{history.replaceState(null,'','#'+IDS[i])}catch{}MODS.forEach(m=>{if(m.i===i)m.enter?.()})}
+  {const k=chOf(P+.55),c=CH[k],e=CH[k+1]?.[0]??99;$('#mark').style.opacity=c[1]?ss(c[0]+.6,c[0]+.95,P)*(1-ss(e-.8,e-.56,P)):0} // not on the chapter's own title page
+  $('#src').style.opacity=clamp(1-Math.abs(P-i)*6);
+  MODS.forEach(m=>m.draw?.(P-m.i,now,dt));
+  if(gl){gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);MODS.forEach(m=>m.gl?.(P-m.i,now))}}
+if(gl){gl.clearColor(5/255,15/255,18/255,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)}
+{const k=IDS.indexOf(location.hash.slice(1));if(k>0){raw=want=k;IN.k=1.1}}
+history.scrollRestoration='manual';size();addEventListener('resize',size);addEventListener('hashchange',()=>{const k=IDS.indexOf(location.hash.slice(1));if(k>=0&&k!==cur)go(k)});
+requestAnimationFrame(frame);document.fonts.ready.then(()=>{layout();talk.ready=true});
+}
+</script>
+</body>
+</html>
