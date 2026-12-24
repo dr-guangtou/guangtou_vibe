@@ -1,0 +1,8 @@
+# Local development. Keep one copy of these rules on each Mac.
+/work/project/**/.venv/
+/work/project/**/.uv-cache/
+/work/project/**/__pycache__/
+/work/project/**/.pytest_cache/
+/work/project/**/.ruff_cache/
+/work/project/**/.mypy_cache/
+/work/project/**/node_modules/
