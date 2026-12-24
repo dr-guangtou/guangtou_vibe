@@ -1,3 +1,10 @@
+# Version 2.1 · 24 December 2026
+
+- Add the [uv wrapper](references/uv-wrapper.md), which sends environments and tool caches to `~/Development` for ordinary `uv` commands.
+- Add the [new Mac checklist](references/new-mac-checklist.md).
+- Allow private project profiles that stay out of Git.
+- Record what a recent cleanup taught: inspect build folders for handwritten work, search the code for a path before removing it, and do not rely on Dropbox's short local history.
+
 # Version 2.0 · 23 December 2026
 
 Keep the folder name, historical Dropbox paths and seven baseline rules. Give the receiving agent the whole folder. Extract the ZIP into an empty private location before replacing any existing copy.
